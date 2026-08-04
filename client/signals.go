@@ -24,6 +24,7 @@ import (
 
 	"github.com/containerd/containerd/v2/core/content"
 	"github.com/containerd/containerd/v2/core/images"
+	"github.com/containerd/containerd/v2/pkg/oci"
 	"github.com/moby/sys/signal"
 	v1 "github.com/opencontainers/image-spec/specs-go/v1"
 )
@@ -47,9 +48,23 @@ func GetStopSignal(ctx context.Context, container Container, defaultSignal sysca
 	return defaultSignal, nil
 }
 
+// GetLinuxStopSignal retrieves an OCI image stop signal for a Linux guest.
+func GetLinuxStopSignal(ctx context.Context, container Container, defaultSignal syscall.Signal) (syscall.Signal, error) {
+	labels, err := container.Labels(ctx)
+	if err != nil {
+		return -1, err
+	}
+
+	if stopSignal, ok := labels[StopSignalLabel]; ok {
+		return oci.ParseLinuxSignal(stopSignal)
+	}
+
+	return defaultSignal, nil
+}
+
 // GetOCIStopSignal retrieves the stop signal specified in the OCI image config
 func GetOCIStopSignal(ctx context.Context, image Image, defaultSignal string) (string, error) {
-	_, err := signal.ParseSignal(defaultSignal)
+	_, err := oci.ParseLinuxSignal(defaultSignal)
 	if err != nil {
 		return "", err
 	}

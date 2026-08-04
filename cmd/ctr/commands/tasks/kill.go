@@ -23,6 +23,7 @@ import (
 
 	containerd "github.com/containerd/containerd/v2/client"
 	"github.com/containerd/containerd/v2/cmd/ctr/commands"
+	"github.com/containerd/containerd/v2/pkg/oci"
 	gocni "github.com/containerd/go-cni"
 	"github.com/containerd/log"
 	"github.com/containerd/typeurl/v2"
@@ -87,10 +88,6 @@ var killCommand = &cli.Command{
 		if id == "" {
 			return errors.New("container id must be provided")
 		}
-		sig, err := signal.ParseSignal(defaultSignal)
-		if err != nil {
-			return err
-		}
 		var (
 			all    = cliContext.Bool("all")
 			execID = cliContext.String("exec-id")
@@ -114,13 +111,27 @@ var killCommand = &cli.Command{
 		if err != nil {
 			return err
 		}
+		info, err := container.Info(ctx)
+		if err != nil {
+			return err
+		}
+		parseSignal := signal.ParseSignal
+		getStopSignal := containerd.GetStopSignal
+		if info.Runtime.Name == "io.containerd.runv.v2" {
+			parseSignal = oci.ParseLinuxSignal
+			getStopSignal = containerd.GetLinuxStopSignal
+		}
+		sig, err := parseSignal(defaultSignal)
+		if err != nil {
+			return err
+		}
 		if cliContext.String("signal") != "" {
-			sig, err = signal.ParseSignal(cliContext.String("signal"))
+			sig, err = parseSignal(cliContext.String("signal"))
 			if err != nil {
 				return err
 			}
 		} else {
-			sig, err = containerd.GetStopSignal(ctx, container, sig)
+			sig, err = getStopSignal(ctx, container, sig)
 			if err != nil {
 				return err
 			}
