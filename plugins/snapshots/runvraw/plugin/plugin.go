@@ -24,6 +24,7 @@ import (
 	"github.com/containerd/platforms"
 	"github.com/containerd/plugin"
 	"github.com/containerd/plugin/registry"
+	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
 type Config struct {
@@ -37,7 +38,10 @@ func init() {
 		ID:     "runvraw",
 		Config: &Config{},
 		InitFn: func(ic *plugin.InitContext) (any, error) {
-			ic.Meta.Platforms = append(ic.Meta.Platforms, platforms.DefaultSpec())
+			ic.Meta.Platforms = append(ic.Meta.Platforms, platforms.Normalize(ocispec.Platform{
+				OS:           "linux",
+				Architecture: "amd64",
+			}))
 			config, ok := ic.Config.(*Config)
 			if !ok {
 				return nil, errors.New("invalid runvraw configuration")
