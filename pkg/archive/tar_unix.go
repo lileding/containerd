@@ -32,7 +32,6 @@ import (
 	"golang.org/x/sys/unix"
 
 	"github.com/containerd/continuity/fs"
-	"github.com/containerd/continuity/sysx"
 )
 
 func chmodTarEntry(perm os.FileMode) os.FileMode {
@@ -51,7 +50,9 @@ func setHeaderForSpecialDevice(hdr *tar.Header, name string, fi os.FileInfo) err
 
 	// Since `Stat_t.Rdev` is uint64, the cast turns -1 into (2^64 - 1).
 	// Such large values cannot be encoded in a tar header.
-	if runtime.GOOS == "freebsd" && hdr.Typeflag != tar.TypeBlock && hdr.Typeflag != tar.TypeChar {
+	if (runtime.GOOS == "dragonfly" || runtime.GOOS == "freebsd") && hdr.Typeflag != tar.TypeBlock && hdr.Typeflag != tar.TypeChar {
+		hdr.Devmajor = 0
+		hdr.Devminor = 0
 		return nil
 	}
 	s, ok := fi.Sys().(*syscall.Stat_t)
@@ -136,11 +137,7 @@ func handleTarTypeBlockCharFifo(hdr *tar.Header, path string) error {
 }
 
 func getxattr(path, attr string) ([]byte, error) {
-	b, err := sysx.LGetxattr(path, attr)
-	if err == unix.ENOTSUP || err == sysx.ENODATA {
-		return nil, nil
-	}
-	return b, err
+	return lgetxattr(path, attr)
 }
 
 func setxattr(path, key, value string) error {
@@ -148,7 +145,7 @@ func setxattr(path, key, value string) error {
 	if strings.HasPrefix(key, "trusted.") {
 		return fmt.Errorf("admin attributes from archive not supported: %w", unix.ENOTSUP)
 	}
-	return unix.Lsetxattr(path, key, []byte(value), 0)
+	return lsetxattr(path, key, []byte(value))
 }
 
 func copyDirInfo(fi os.FileInfo, path string) error {
@@ -186,9 +183,9 @@ func copyDirInfo(fi os.FileInfo, path string) error {
 }
 
 func copyUpXAttrs(dst, src string) error {
-	xattrKeys, err := sysx.LListxattr(src)
+	xattrKeys, err := llistxattr(src)
 	if err != nil {
-		if err == unix.ENOTSUP || err == sysx.ENODATA {
+		if xattrUnavailable(err) {
 			return nil
 		}
 		return fmt.Errorf("failed to list xattrs on %s: %w", src, err)
@@ -198,9 +195,9 @@ func copyUpXAttrs(dst, src string) error {
 		if strings.HasPrefix(xattr, "trusted.") {
 			continue
 		}
-		data, err := sysx.LGetxattr(src, xattr)
+		data, err := lgetxattr(src, xattr)
 		if err != nil {
-			if err == unix.ENOTSUP || err == sysx.ENODATA {
+			if xattrUnavailable(err) {
 				continue
 			}
 			return fmt.Errorf("failed to get xattr %q on %s: %w", xattr, src, err)

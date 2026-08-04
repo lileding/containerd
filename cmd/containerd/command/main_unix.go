@@ -1,4 +1,4 @@
-//go:build linux || darwin || freebsd || solaris
+//go:build linux || darwin || dragonfly || freebsd || solaris
 
 /*
    Copyright The containerd Authors.

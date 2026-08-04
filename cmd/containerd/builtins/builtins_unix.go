@@ -1,4 +1,4 @@
-//go:build darwin || freebsd || solaris
+//go:build darwin || dragonfly || freebsd || solaris
 
 /*
    Copyright The containerd Authors.
@@ -24,4 +24,5 @@ import (
 	_ "github.com/containerd/containerd/v2/plugins/snapshots/blockfile/plugin"
 	_ "github.com/containerd/containerd/v2/plugins/snapshots/erofs/plugin"
 	_ "github.com/containerd/containerd/v2/plugins/snapshots/native/plugin"
+	_ "github.com/containerd/containerd/v2/plugins/snapshots/runvraw/plugin"
 )

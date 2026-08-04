@@ -19,6 +19,8 @@
 package config
 
 import (
+	"runtime"
+
 	"github.com/containerd/containerd/v2/defaults"
 	"github.com/pelletier/go-toml/v2"
 )
@@ -77,6 +79,19 @@ func DefaultRuntimeConfig() RuntimeConfig {
 `
 	var m map[string]any
 	toml.Unmarshal([]byte(defaultRuncV2Opts), &m)
+	defaultRuntimeName := "runc"
+	defaultRuntime := Runtime{
+		Type:      "io.containerd.runc.v2",
+		Options:   m,
+		Sandboxer: string(ModePodSandbox),
+	}
+	if runtime.GOOS == "dragonfly" {
+		defaultRuntimeName = "runv"
+		defaultRuntime = Runtime{
+			Type:      "io.containerd.runv.v2",
+			Sandboxer: string(ModePodSandbox),
+		}
+	}
 
 	return RuntimeConfig{
 		CniConfig: CniConfig{
@@ -88,13 +103,9 @@ func DefaultRuntimeConfig() RuntimeConfig {
 			UseInternalLoopback:        false,
 		},
 		ContainerdConfig: ContainerdConfig{
-			DefaultRuntimeName: "runc",
+			DefaultRuntimeName: defaultRuntimeName,
 			Runtimes: map[string]Runtime{
-				"runc": {
-					Type:      "io.containerd.runc.v2",
-					Options:   m,
-					Sandboxer: string(ModePodSandbox),
-				},
+				defaultRuntimeName: defaultRuntime,
 			},
 		},
 		EnableSelinux:                    false,
