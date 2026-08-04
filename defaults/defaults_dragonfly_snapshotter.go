@@ -22,7 +22,7 @@ const (
 	DefaultAddress      = "/var/run/containerd/containerd.sock"
 	DefaultDebugAddress = "/var/run/containerd/debug.sock"
 	DefaultFIFODir      = "/var/run/containerd/fifo"
-	DefaultSnapshotter  = "runvraw"
+	DefaultSnapshotter  = "rawblk"
 	DefaultStateDir     = "/var/run/containerd"
 	DefaultDiffer       = "walking"
 )

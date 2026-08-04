@@ -22,7 +22,7 @@ func defaultUnpackConfig() []unpackConfiguration {
 	return []unpackConfiguration{
 		{
 			Platform:    "linux/amd64",
-			Snapshotter: "runvraw",
+			Snapshotter: "rawblk",
 			Differ:      "walking",
 		},
 	}

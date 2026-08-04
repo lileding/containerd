@@ -25,9 +25,9 @@ import (
 	"github.com/containerd/containerd/v2/core/containers"
 )
 
-func TestWithAdditionalGIDsSkipsRunvrawRoot(t *testing.T) {
+func TestWithAdditionalGIDsSkipsRawblkRoot(t *testing.T) {
 	container := &containers.Container{
-		Snapshotter: "runvraw",
+		Snapshotter: "rawblk",
 		SnapshotKey: "guest-rootfs",
 	}
 	spec := &Spec{}
@@ -36,6 +36,6 @@ func TestWithAdditionalGIDsSkipsRunvrawRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	if spec.Process != nil {
-		t.Fatalf("root runvraw lookup changed the spec: %#v", spec.Process)
+		t.Fatalf("root rawblk lookup changed the spec: %#v", spec.Process)
 	}
 }

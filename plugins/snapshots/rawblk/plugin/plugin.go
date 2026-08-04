@@ -20,7 +20,7 @@ import (
 	"errors"
 
 	"github.com/containerd/containerd/v2/plugins"
-	"github.com/containerd/containerd/v2/plugins/snapshots/runvraw"
+	"github.com/containerd/containerd/v2/plugins/snapshots/rawblk"
 	"github.com/containerd/platforms"
 	"github.com/containerd/plugin"
 	"github.com/containerd/plugin/registry"
@@ -35,7 +35,7 @@ type Config struct {
 func init() {
 	registry.Register(&plugin.Registration{
 		Type:   plugins.SnapshotPlugin,
-		ID:     "runvraw",
+		ID:     "rawblk",
 		Config: &Config{},
 		InitFn: func(ic *plugin.InitContext) (any, error) {
 			ic.Meta.Platforms = append(ic.Meta.Platforms, platforms.Normalize(ocispec.Platform{
@@ -44,14 +44,14 @@ func init() {
 			}))
 			config, ok := ic.Config.(*Config)
 			if !ok {
-				return nil, errors.New("invalid runvraw configuration")
+				return nil, errors.New("invalid rawblk configuration")
 			}
 			root := ic.Properties[plugins.PropertyRootDir]
 			if config.RootPath != "" {
 				root = config.RootPath
 			}
 			ic.Meta.Exports[plugins.SnapshotterRootDir] = root
-			return runvraw.NewSnapshotter(root, config.ImageSize)
+			return rawblk.NewSnapshotter(root, config.ImageSize)
 		},
 	})
 }

@@ -154,7 +154,7 @@ func NewContainer(ctx context.Context, client *containerd.Client, cliContext *cl
 			cOpts = append(cOpts, containerd.WithContainerLabels(commands.LabelArgs(cliContext.StringSlice("label"))))
 		} else {
 			snapshotter := cliContext.String("snapshotter")
-			if snapshotter == "runvraw" {
+			if snapshotter == "rawblk" {
 				// Keep the raw capability out of host rootfs mounting; runv gives
 				// the task's private raw image its guest-visible access mode.
 				opts = append(opts, oci.WithRootFSReadonly())

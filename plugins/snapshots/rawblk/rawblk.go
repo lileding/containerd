@@ -14,8 +14,8 @@
    limitations under the License.
 */
 
-// Package runvraw implements the raw-rootfs snapshotter used by runv.
-package runvraw
+// Package rawblk implements the raw-rootfs snapshotter used by runv.
+package rawblk
 
 import (
 	"context"
@@ -163,7 +163,7 @@ func (s *Snapshotter) Mounts(ctx context.Context, key string) ([]mount.Mount, er
 	}
 	return []mount.Mount{{
 		Source:  s.imageForSnapshot(snapshot),
-		Type:    "runv-raw",
+		Type:    "rawblk",
 		Options: []string{"ro"},
 	}}, nil
 }

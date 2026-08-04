@@ -16,7 +16,7 @@
    limitations under the License.
 */
 
-package runvraw
+package rawblk
 
 import (
 	"context"
@@ -49,7 +49,7 @@ func TestSnapshotLifecycle(t *testing.T) {
 	}
 	target := t.TempDir()
 	runTestCommand(t, "mount", "-t", "null", mounts[0].Source, target)
-	if err := os.WriteFile(filepath.Join(target, "payload"), []byte("runvraw"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(target, "payload"), []byte("rawblk"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	runTestCommand(t, "umount", target)
@@ -61,8 +61,8 @@ func TestSnapshotLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(runtimeMounts) != 1 || runtimeMounts[0].Type != "runv-raw" || runtimeMounts[0].Source == "" {
-		t.Fatalf("Mounts = %#v, want one runv-raw mount", runtimeMounts)
+	if len(runtimeMounts) != 1 || runtimeMounts[0].Type != "rawblk" || runtimeMounts[0].Source == "" {
+		t.Fatalf("Mounts = %#v, want one rawblk mount", runtimeMounts)
 	}
 	workEntries, err := os.ReadDir(snapshotter.workDir)
 	if err != nil {
@@ -85,7 +85,7 @@ func TestSnapshotLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(payload) != "runvraw" {
+	if string(payload) != "rawblk" {
 		t.Fatalf("payload = %q", payload)
 	}
 	runTestCommand(t, "umount", verify)
