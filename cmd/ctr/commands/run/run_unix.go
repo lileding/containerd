@@ -154,20 +154,21 @@ func NewContainer(ctx context.Context, client *containerd.Client, cliContext *cl
 			cOpts = append(cOpts, containerd.WithContainerLabels(commands.LabelArgs(cliContext.StringSlice("label"))))
 		} else {
 			snapshotter := cliContext.String("snapshotter")
+			if snapshotter == "runvraw" {
+				// Keep the raw capability out of host rootfs mounting; runv gives
+				// the task's private raw image its guest-visible access mode.
+				opts = append(opts, oci.WithRootFSReadonly())
+			}
 			var image containerd.Image
 			i, err := client.ImageService().Get(ctx, ref)
 			if err != nil {
 				return nil, err
 			}
-			if ps := cliContext.String("platform"); ps != "" {
-				platform, err := platforms.Parse(ps)
-				if err != nil {
-					return nil, err
-				}
-				image = containerd.NewImageWithPlatform(client, i, platforms.Only(platform))
-			} else {
-				image = containerd.NewImage(client, i)
+			imagePlatform, err := platforms.Parse(platform)
+			if err != nil {
+				return nil, err
 			}
+			image = containerd.NewImageWithPlatform(client, i, platforms.Only(imagePlatform))
 
 			unpacked, err := image.IsUnpacked(ctx, snapshotter)
 			if err != nil {

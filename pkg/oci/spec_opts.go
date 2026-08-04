@@ -872,6 +872,12 @@ func WithAdditionalGIDs(userstr string) SpecOpts {
 		if s.Windows != nil {
 			return nil
 		}
+		if runtime.GOOS == "dragonfly" && c.Snapshotter == "runvraw" &&
+			(userstr == "root" || userstr == "0") {
+			// A runvraw rootfs is guest-owned and cannot be mounted by the host.
+			// Root has no required supplementary groups.
+			return nil
+		}
 		setProcess(s)
 		s.Process.User.AdditionalGids = nil
 		setAdditionalGids := func(root fs.FS) error {
